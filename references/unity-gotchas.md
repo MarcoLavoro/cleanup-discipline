@@ -1,10 +1,10 @@
-# Gotcha Unity (solo se il progetto è Unity)
+# Unity gotchas (only if the project is Unity)
 
-Classi di difetto che si documentano bene e si bonificano poco. Cercali sui file toccati dal task, non su tutto il repo:
+Classes of defect that get documented well and fixed rarely. Look for them in the files the task touched, not in the whole repo:
 
-- **fake null**: `GetComponent<T>() ?? AddComponent<T>()` non aggiunge mai il componente — l'operatore `??` non vede il fake null di Unity. Serve `if (x == null)`.
-- **`JsonUtility` oggetto fantasma**: i campi di tipo classe `[Serializable]` **non sono mai null** dopo la deserializzazione, anche se assenti nel JSON. Vale per ogni campo opzionale annidato: il null-check va sul contenuto, non sul riferimento.
-- **`Hide()` in `Awake`/`Start`** sul pannello che si toggla: l'inizializzazione compete col toggle e vince a caso.
-- **`LogAssert.Expect`** sugli error log attesi nei test, altrimenti il test fallisce per un errore che è previsto.
+- **fake null**: `GetComponent<T>() ?? AddComponent<T>()` never adds the component — the `??` operator doesn't see Unity's fake null. You need `if (x == null)`.
+- **`JsonUtility` phantom object**: fields whose type is a `[Serializable]` class are **never null** after deserialization, even if absent from the JSON. This holds for every nested optional field: the null check goes on the content, not on the reference.
+- **`Hide()` in `Awake`/`Start`** on the panel being toggled: initialization races with the toggle and wins at random.
+- **`LogAssert.Expect`** for the error logs expected in tests, otherwise the test fails because of an error that was foreseen.
 
-Trovata una di queste classi → vale la regola "bonifica nello stesso giro della scoperta" di SKILL.md: passata su tutte le occorrenze, o task tracciato.
+Found one of these classes → the "fix it in the same pass you discover it" rule in SKILL.md applies: a pass over all occurrences, or a tracked task.

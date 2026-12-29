@@ -1,33 +1,33 @@
-# Hook pre-commit contro i segreti
+# Pre-commit hook against secrets
 
-`assets/pre-commit-secrets.sh` blocca il commit se le righe **aggiunte** nei file staged contengono un segreto riconoscibile (chiavi private, chiavi AWS, token `sk-…`, token GitHub, chiavi Google, token Slack, assegnazioni `api_key = "…"` / `password = "…"` con un valore lungo). Guarda solo le righe aggiunte: non rilegge il repo e non segnala ciò che c'era già.
+`assets/pre-commit-secrets.sh` blocks the commit if the **added** lines in the staged files contain a recognizable secret (private keys, AWS keys, `sk-…` tokens, GitHub tokens, Google keys, Slack tokens, assignments such as `api_key = "…"` / `password = "…"` with a long value). It only looks at added lines: it doesn't re-read the repo and doesn't report what was already there.
 
-Serve `bash` (su Windows quello di Git for Windows, che git usa già per gli hook). Nessun'altra dipendenza.
+It needs `bash` (on Windows, the one from Git for Windows, which git already uses for hooks). No other dependency.
 
-## Prima di installarlo
+## Before installing it
 
-Controlla che il progetto non abbia già un controllo sui segreti: `gitleaks`, `detect-secrets`, `trufflehog`, un `.pre-commit-config.yaml`, una cartella `.husky/`, un valore in `git config core.hooksPath`. Se c'è, usa quello: due controlli diversi sullo stesso commit danno solo falsi positivi doppi. `gitleaks` copre molti più formati di questo script; questo ha il pregio di non richiedere installazioni.
+Check that the project doesn't already have a secret check: `gitleaks`, `detect-secrets`, `trufflehog`, a `.pre-commit-config.yaml`, a `.husky/` folder, a value in `git config core.hooksPath`. If there is one, use that: two different checks on the same commit only give twice the false positives. `gitleaks` covers many more formats than this script; the advantage of this one is that it needs no installation.
 
-## Installazione
+## Installation
 
-Chiedi sempre conferma all'utente: un hook cambia cosa succede a ogni suo commit.
+Always ask the user to confirm: a hook changes what happens on every commit they make.
 
-| Il progetto ha… | Cosa fare |
+| The project has… | What to do |
 |---|---|
-| niente hook | copia lo script in `.githooks/pre-commit` (cartella versionata) e lancia `git config core.hooksPath .githooks`. Così l'hook viaggia col repo; ogni clone deve rilanciare il `git config` una volta |
-| solo uso personale, niente da versionare | copia lo script in `.git/hooks/pre-commit`. `.git/hooks` non viene committata: vale solo per questa copia |
-| husky | aggiungi una riga che lancia lo script in `.husky/pre-commit` |
-| framework `pre-commit` | copia lo script in `scripts/pre-commit-secrets.sh` del progetto e aggiungi un hook `local` con `entry: bash scripts/pre-commit-secrets.sh` e `language: system` |
-| già un `pre-commit` suo | richiama lo script dall'hook esistente, non sovrascriverlo |
+| no hooks | copy the script to `.githooks/pre-commit` (a versioned folder) and run `git config core.hooksPath .githooks`. This way the hook travels with the repo; every clone must run the `git config` once |
+| personal use only, nothing to version | copy the script to `.git/hooks/pre-commit`. `.git/hooks` is not committed: it applies to this copy only |
+| husky | add a line that runs the script to `.husky/pre-commit` |
+| the `pre-commit` framework | copy the script to the project's `scripts/pre-commit-secrets.sh` and add a `local` hook with `entry: bash scripts/pre-commit-secrets.sh` and `language: system` |
+| its own `pre-commit` already | call the script from the existing hook, don't overwrite it |
 
-Dopo l'installazione provalo: metti in stage un file con una riga finta (`api_key = "0123456789abcdef0123"`), lancia `git commit` e verifica che venga rifiutato; poi togli il file.
+After installing, try it: stage a file with a fake line (`api_key = "0123456789abcdef0123"`), run `git commit` and check that it is rejected; then remove the file.
 
-## Falsi positivi
+## False positives
 
-- Una riga che deve restare (un esempio in documentazione, un valore di test): aggiungi in coda il commento `pragma: allowlist secret` e l'hook la salta.
-- `git commit --no-verify` salta l'hook per un commit: usalo solo dopo aver guardato la riga segnalata.
+- A line that has to stay (an example in the docs, a test value): add the comment `pragma: allowlist secret` at the end and the hook skips it.
+- `git commit --no-verify` skips the hook for one commit: use it only after looking at the reported line.
 
-## Limiti
+## Limits
 
-- Riconosce formati noti, non «qualunque stringa segreta»: un token in un formato proprietario passa. Il controllo a occhio della skill resta.
-- Non guarda la history: un segreto già committato va rigenerato dal fornitore, e toglierlo dalla history è un'operazione a parte (riscrive i commit).
+- It recognizes known formats, not "any secret string": a token in a proprietary format gets through. The skill's check by eye still stands.
+- It doesn't look at history: a secret already committed must be regenerated with the provider, and removing it from history is a separate operation (it rewrites the commits).

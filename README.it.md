@@ -31,11 +31,11 @@ Nella cartella `assets/` c'è un hook per git che rifiuta il commit se le righe 
 
 ```text
 $ git commit -m "client"
-possibile segreto in src/client.py:3
+possible secret in src/client.py:3
 
-Commit rifiutato: togli il segreto dal codice (variabile d'ambiente o file .env non tracciato).
-Se era gia' stato committato o condiviso, rigeneralo dal fornitore.
-Falso positivo: aggiungi in coda alla riga il commento "pragma: allowlist secret".
+Commit rejected: take the secret out of the code (environment variable or untracked .env file).
+If it was already committed or shared, regenerate it with the provider.
+False positive: add the comment "pragma: allowlist secret" at the end of the line.
 ```
 
 Riconosce chiavi private, chiavi AWS e Google, token `sk-…`, GitHub e Slack, e assegnazioni come `password = "…"` con un valore lungo. Claude lo propone, ma lo installa solo se dici di sì.

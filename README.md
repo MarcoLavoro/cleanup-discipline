@@ -27,18 +27,16 @@ When it finds a **kind** of defect rather than a one-off, it fixes every occurre
 
 ## The secret check
 
-The `assets/` folder holds a git hook that rejects the commit when the added lines contain a recognizable secret. This is its real output on a fake key (messages are in Italian):
+The `assets/` folder holds a git hook that rejects the commit when the added lines contain a recognizable secret. This is its real output on a fake key:
 
 ```text
 $ git commit -m "client"
-possibile segreto in src/client.py:3
+possible secret in src/client.py:3
 
-Commit rifiutato: togli il segreto dal codice (variabile d'ambiente o file .env non tracciato).
-Se era gia' stato committato o condiviso, rigeneralo dal fornitore.
-Falso positivo: aggiungi in coda alla riga il commento "pragma: allowlist secret".
+Commit rejected: take the secret out of the code (environment variable or untracked .env file).
+If it was already committed or shared, regenerate it with the provider.
+False positive: add the comment "pragma: allowlist secret" at the end of the line.
 ```
-
-In short: possible secret at that line, commit rejected; move it to an environment variable, regenerate it if it was ever shared, or mark the line as a false positive.
 
 It recognizes private keys, AWS and Google keys, `sk-…`, GitHub and Slack tokens, and assignments such as `password = "…"` with a long value. Claude suggests the hook, but installs it only if you say yes.
 
@@ -55,7 +53,7 @@ Then open a new Claude Code session. To have it in one project only, use `.claud
 To update it: `git -C "$HOME/.claude/skills/cleanup-discipline" pull`. The folder must keep the name `cleanup-discipline`.
 
 > [!NOTE]
-> The skill's own texts are in Italian. The `/cleanup-discipline` command works whatever language you write in; the English phrases below have not been tested.
+> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested in a real session.
 
 ## How to use it
 
