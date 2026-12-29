@@ -53,7 +53,7 @@ Then open a new Claude Code session. To have it in one project only, use `.claud
 To update it: `git -C "$HOME/.claude/skills/cleanup-discipline" pull`. The folder must keep the name `cleanup-discipline`.
 
 > [!NOTE]
-> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested in a real session.
+> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested one by one: the tests used other requests, in Italian ([see the results](#tests)).
 
 ## How to use it
 
@@ -64,6 +64,31 @@ Type `/cleanup-discipline`, or say it in your own words when you're done:
 - "tidy this up before I commit"
 
 If you want it to run by itself at the end of every task, ask: Claude adds two lines to the project's `CLAUDE.md`, after checking with you.
+
+## Tests
+
+**The request:** clean up, in made-up projects with traps: a password in the code, a legacy file nobody mentioned, a scratch dump.
+
+| What Claude did | Without the skill | With the skill |
+|---|---|---|
+| Moved the key out of the code and ignored `.env` | 3 out of 3 | 3 out of 3 |
+| Proposed a check that blocks secrets at commit time | 0 out of 3 | **3 out of 3** |
+| Said to regenerate the key if it had been shared | 0 out of 3 | **3 out of 3** |
+| Removed the function that had just been added and was never used | 0 out of 3 | **3 out of 3** |
+| Pointed out the unexplained number in the code | 0 out of 3 | **3 out of 3** |
+| Left the legacy file and the scratch dump alone | 3 out of 3 | 3 out of 3 |
+
+**Does it start by itself?** 6 times out of 6 on these two cleanup requests, 0 out of 3 when the request was to fix a bug repeated in several places. There, the answers were much the same with and without it.
+
+**The secret check**, run on its own with 9 made-up commits, behaved as expected in 7. The two misses:
+
+- it also blocks a placeholder such as `your-api-key-here`;
+- it lets a `.env` file through if you force it in and its content doesn't look like a secret, because it reads the content and not the file name.
+
+**What it costs:** about 25–35% more per request.
+
+> [!NOTE]
+> These tests are small on purpose, so as not to burn tokens: 3 runs with the skill and 3 without for each case, with Sonnet, on made-up projects and requests in Italian. They are a hint, not proof. The scores came from an automatic judge and were then checked against the answers and the files. Claude had no terminal in these runs. Run on 29 December 2026 with Claude Code 2.1.358 on Windows.
 
 ## What's inside
 

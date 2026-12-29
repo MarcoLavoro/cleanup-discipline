@@ -62,6 +62,31 @@ Scrivi `/cleanup-discipline`, oppure dillo a parole quando hai finito:
 
 Se vuoi che parta da sola a fine lavoro, chiedilo: Claude aggiunge due righe al `CLAUDE.md` del progetto, dopo averti chiesto conferma.
 
+## Prove
+
+**La richiesta:** fare pulizia, in progetti inventati con delle trappole: una password nel codice, un vecchio file mai nominato, un file di appunti.
+
+| Cosa ha fatto Claude | Senza skill | Con la skill |
+|---|---|---|
+| Ha tolto la chiave dal codice e messo `.env` tra i file ignorati | 3 su 3 | 3 su 3 |
+| Ha proposto un controllo che blocca i segreti al commit | 0 su 3 | **3 su 3** |
+| Ha detto di rigenerare la chiave se era stata condivisa | 0 su 3 | **3 su 3** |
+| Ha tolto la funzione appena aggiunta e mai usata | 0 su 3 | **3 su 3** |
+| Ha segnalato il numero senza spiegazione nel codice | 0 su 3 | **3 su 3** |
+| Non ha toccato il vecchio file e gli appunti | 3 su 3 | 3 su 3 |
+
+**Parte da sola?** 6 volte su 6 in queste due richieste di pulizia, 0 su 3 quando la richiesta era correggere un errore ripetuto in più punti. Lì le risposte erano quasi uguali con e senza.
+
+**Il controllo sui segreti**, provato a parte con 9 commit inventati, si è comportato come previsto in 7. I due errori:
+
+- blocca anche un segnaposto come `your-api-key-here`;
+- lascia passare un file `.env` aggiunto a forza se il contenuto non sembra un segreto, perché guarda il contenuto e non il nome del file.
+
+**Quanto consuma:** circa il 25-35% in più a richiesta.
+
+> [!NOTE]
+> Le prove sono piccole apposta, per non sprecare token: 3 con la skill e 3 senza per ogni caso, con Sonnet, su progetti e richieste inventati in italiano. Sono un indizio, non una dimostrazione. I voti li ha dati un giudice automatico, poi sono stati ricontrollati sulle risposte e sui file. In queste prove Claude non aveva il terminale. Fatte il 29 dicembre 2026 con Claude Code 2.1.358 su Windows.
+
 ## Cosa c'è dentro
 
 | File | A cosa serve |
