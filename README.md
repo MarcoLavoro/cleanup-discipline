@@ -1,33 +1,33 @@
-<p align="center"><img src=".github/banner.svg" alt="cleanup-discipline: Pulizia di fine lavoro e controllo dei segreti nei commit" width="100%"></p>
+<p align="center"><img src=".github/banner.svg" alt="cleanup-discipline: End-of-task cleanup and a secret check on commits" width="100%"></p>
+
+<p align="right"><b>English</b> · <a href="README.it.md">Italiano</a></p>
 
 # cleanup-discipline
 
-**Una passata di pulizia a fine lavoro, prima del commit.** Claude rilegge solo i file che ha toccato e toglie quello che non deve restare: costanti senza nome, codice morto, file di prova dimenticati, commenti inutili, chiavi segrete.
+**A cleanup pass at the end of a task, before you commit.** Claude re-reads only the files it touched and removes what shouldn't stay: unnamed constants, dead code, forgotten test files, useless comments, secret keys.
 
-> **In English:** an end-of-task cleanup pass for Claude Code, limited to the files the task touched, plus a ready-made pre-commit hook that blocks hardcoded secrets. The skill is written in Italian.
+## Why
 
-## Perché
+Clutter doesn't show right away. A `test2.py` left behind, an `import` nobody needs, a `30` whose reason everyone forgot: one at a time they don't matter, a month later they do.
 
-Il disordine non si nota subito. Un file `test2.py` lasciato lì, un `import` che non serve più, un `30` di cui nessuno ricorda il motivo: uno alla volta non pesano, dopo un mese sì.
+Re-reading the whole project before every commit would cost too much. So the skill looks **only at the files of the task you just finished**, including the new ones that git sums up in a single line.
 
-Rileggere tutto il progetto a ogni commit costerebbe troppo. Per questo la skill guarda **solo i file del lavoro appena finito**, compresi quelli nuovi che git riassume in una riga sola.
+## What it checks
 
-## Cosa controlla
-
-| | Controllo | Cosa succede |
+| | Check | What happens |
 |---|---|---|
-| 1 | Numeri e stringhe «magiche» | Diventano costanti con un nome, in un posto solo |
-| 2 | Codice morto | Via import, variabili, funzioni e rami inutilizzati |
-| 3 | File fuori posto | Via prove, temporanei e output di build. Se un file non l'ha creato lei, prima chiede |
-| 4 | Doppioni | Ogni dato ha una sola fonte, gli altri punti la richiamano |
-| 5 | Commenti | Restano quelli che spiegano il perché |
-| 6 | Linter e formatter | Puliti, se il progetto li usa |
+| 1 | Magic numbers and strings | They become named constants, in one place |
+| 2 | Dead code | Unused imports, variables, functions and branches go |
+| 3 | Misplaced files | Test scraps, temporary files and build output go. If Claude didn't create a file, it asks first |
+| 4 | Duplicates | Each piece of data has one source, everything else refers to it |
+| 5 | Comments | The ones that explain why stay |
+| 6 | Linter and formatter | Clean, if the project uses them |
 
-Se trova un **tipo** di difetto e non un caso isolato, corregge tutte le occorrenze nello stesso giro oppure apre un'attività. Non lascia scritto «da sistemare in altri 12 file».
+When it finds a **kind** of defect rather than a one-off, it fixes every occurrence in the same pass or opens a task. It doesn't leave a "still to fix in 12 other files" note.
 
-## Il controllo sui segreti
+## The secret check
 
-Nella cartella `assets/` c'è un hook per git che rifiuta il commit se le righe aggiunte contengono un segreto riconoscibile. Ecco cosa risponde davvero su una chiave finta:
+The `assets/` folder holds a git hook that rejects the commit when the added lines contain a recognizable secret. This is its real output on a fake key (messages are in Italian):
 
 ```text
 $ git commit -m "client"
@@ -38,61 +38,66 @@ Se era gia' stato committato o condiviso, rigeneralo dal fornitore.
 Falso positivo: aggiungi in coda alla riga il commento "pragma: allowlist secret".
 ```
 
-Riconosce chiavi private, chiavi AWS e Google, token `sk-…`, GitHub e Slack, e assegnazioni come `password = "…"` con un valore lungo. Claude lo propone, ma lo installa solo se dici di sì.
+In short: possible secret at that line, commit rejected; move it to an environment variable, regenerate it if it was ever shared, or mark the line as a false positive.
 
-## Installazione
+It recognizes private keys, AWS and Google keys, `sk-…`, GitHub and Slack tokens, and assignments such as `password = "…"` with a long value. Claude suggests the hook, but installs it only if you say yes.
 
-I comandi sono gli stessi su Windows (PowerShell), macOS e Linux:
+## Installation
+
+The commands are the same on Windows (PowerShell), macOS and Linux:
 
 ```bash
 git clone https://github.com/MarcoLavoro/cleanup-discipline "$HOME/.claude/skills/cleanup-discipline"
 ```
 
-Poi apri una sessione nuova di Claude Code. Per averla in un solo progetto, usa `.claude/skills/` dentro il progetto al posto di `$HOME/.claude/skills/`.
+Then open a new Claude Code session. To have it in one project only, use `.claude/skills/` inside the project instead of `$HOME/.claude/skills/`.
 
-Per aggiornarla: `git -C "$HOME/.claude/skills/cleanup-discipline" pull`. Il nome della cartella deve restare `cleanup-discipline`.
+To update it: `git -C "$HOME/.claude/skills/cleanup-discipline" pull`. The folder must keep the name `cleanup-discipline`.
 
-## Come si usa
+> [!NOTE]
+> The skill's own texts are in Italian. The `/cleanup-discipline` command works whatever language you write in; the English phrases below have not been tested.
 
-Scrivi `/cleanup-discipline`, oppure dillo a parole quando hai finito:
+## How to use it
 
-- «pulisci»
-- «togli i residui»
-- «prima di committare, dai una sistemata»
+Type `/cleanup-discipline`, or say it in your own words when you're done:
 
-Se vuoi che parta da sola a fine lavoro, chiedilo: Claude aggiunge due righe al `CLAUDE.md` del progetto, dopo averti chiesto conferma.
+- "clean up"
+- "remove the leftovers"
+- "tidy this up before I commit"
 
-## Cosa c'è dentro
+If you want it to run by itself at the end of every task, ask: Claude adds two lines to the project's `CLAUDE.md`, after checking with you.
 
-| File | A cosa serve |
+## What's inside
+
+| File | What it's for |
 |---|---|
-| [`SKILL.md`](SKILL.md) | Le regole e la lista di controllo finale |
-| [`assets/pre-commit-secrets.sh`](assets/pre-commit-secrets.sh) | L'hook che blocca i segreti |
-| [`references/secret-hook.md`](references/secret-hook.md) | Come installarlo, anche con husky o `pre-commit` |
-| [`references/clean-code-checklist.md`](references/clean-code-checklist.md) | Controlli per Python, JS/TS, Go, Rust, Java e Kotlin |
-| [`references/unity-gotchas.md`](references/unity-gotchas.md) | Attenzioni in più per i progetti Unity |
-| [`references/claude-md-rule.md`](references/claude-md-rule.md) | La regola per farla partire da sola |
+| [`SKILL.md`](SKILL.md) | The rules and the final checklist |
+| [`assets/pre-commit-secrets.sh`](assets/pre-commit-secrets.sh) | The hook that blocks secrets |
+| [`references/secret-hook.md`](references/secret-hook.md) | How to install it, also with husky or `pre-commit` |
+| [`references/clean-code-checklist.md`](references/clean-code-checklist.md) | Checks for Python, JS/TS, Go, Rust, Java and Kotlin |
+| [`references/unity-gotchas.md`](references/unity-gotchas.md) | Extra care for Unity projects |
+| [`references/claude-md-rule.md`](references/claude-md-rule.md) | The rule that makes it run by itself |
 
-## Requisiti e limiti
+## Requirements and limits
 
-- La skill non ha dipendenze. L'hook richiede `bash`: su Windows basta quello di Git.
-- L'hook riconosce formati noti, non qualunque segreto, e guarda solo le righe nuove. Se il progetto usa già `gitleaks` o simili, tieni quello.
-- Un segreto già finito in un commit va **rigenerato**: toglierlo dal file non lo toglie dalla storia.
-- Provata su Windows, non ancora su macOS e Linux.
+- The skill has no dependencies. The hook needs `bash`: on Windows, the one that ships with Git is enough.
+- The hook knows common formats, not every possible secret, and only looks at new lines. If the project already uses `gitleaks` or similar, keep that.
+- A secret that already reached a commit must be **regenerated**: deleting it from the file doesn't delete it from history.
+- Tested on Windows, not yet on macOS or Linux.
 
-## Le altre skill
+## The other skills
 
-| Skill | Cosa fa |
+| Skill | What it does |
 |---|---|
-| [`precision`](https://github.com/MarcoLavoro/precision) | Una fonte per ogni dato, niente «funziona» senza averlo eseguito |
-| [`project-mapper`](https://github.com/MarcoLavoro/project-mapper) | Usa e aggiorna la mappa di un progetto |
-| [`project-mapper-setup`](https://github.com/MarcoLavoro/project-mapper-setup) | Crea la mappa di un progetto |
-| [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper) | Usa e aggiorna la mappa di un progetto Unity |
-| [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup) | Crea la mappa di un progetto Unity |
-| [`doc-distiller`](https://github.com/MarcoLavoro/doc-distiller) | Da PDF, Word, Excel e immagini a specifiche con le fonti |
-| [`workflow-audit`](https://github.com/MarcoLavoro/workflow-audit) | Misura dove finiscono i token nelle sessioni |
-| [`workflow-principles`](https://github.com/MarcoLavoro/workflow-principles) | Dodici regole per impostare il lavoro |
+| [`precision`](https://github.com/MarcoLavoro/precision) | A source for every fact, no "it works" without running it |
+| [`project-mapper`](https://github.com/MarcoLavoro/project-mapper) | Uses and updates the map of a project |
+| [`project-mapper-setup`](https://github.com/MarcoLavoro/project-mapper-setup) | Creates the map of a project |
+| [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper) | Uses and updates the map of a Unity project |
+| [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup) | Creates the map of a Unity project |
+| [`doc-distiller`](https://github.com/MarcoLavoro/doc-distiller) | From PDF, Word, Excel and images to specs with their sources |
+| [`workflow-audit`](https://github.com/MarcoLavoro/workflow-audit) | Measures where the tokens go in your sessions |
+| [`workflow-principles`](https://github.com/MarcoLavoro/workflow-principles) | Twelve rules for setting up your work |
 
-## Licenza
+## License
 
-Copyright (c) 2026 MarcoLavoro. [PolyForm Strict 1.0.0](LICENSE.md): puoi usare la skill per scopi non commerciali. Non puoi ridistribuirla, modificarla né crearne opere derivate.
+Copyright (c) 2026 MarcoLavoro. [PolyForm Strict 1.0.0](LICENSE.md): you may use the skill for noncommercial purposes. You may not redistribute it, modify it or create derivative works.
