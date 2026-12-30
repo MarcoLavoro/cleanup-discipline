@@ -38,7 +38,7 @@ If it was already committed or shared, regenerate it with the provider.
 False positive: add the comment "pragma: allowlist secret" at the end of the line.
 ```
 
-Riconosce chiavi private, chiavi AWS e Google, token `sk-…`, GitHub e Slack, e assegnazioni come `password = "…"` con un valore lungo. Claude lo propone, ma lo installa solo se dici di sì.
+Riconosce chiavi private, chiavi AWS e Google, token `sk-…`, GitHub e Slack, e assegnazioni come `password = "…"` con un valore lungo. Lascia passare i segnaposto evidenti come `your-api-key-here` e blocca i file `.env` dal nome (`.env.example` va bene). Claude lo propone, ma lo installa solo se dici di sì.
 
 ## Installazione
 
@@ -77,10 +77,7 @@ Se vuoi che parta da sola a fine lavoro, chiedilo: Claude aggiunge due righe al 
 
 **Parte da sola?** 6 volte su 6 in queste due richieste di pulizia, 0 su 3 quando la richiesta era correggere un errore ripetuto in più punti. Lì le risposte erano quasi uguali con e senza.
 
-**Il controllo sui segreti**, provato a parte con 9 commit inventati, si è comportato come previsto in 7. I due errori:
-
-- blocca anche un segnaposto come `your-api-key-here`;
-- lascia passare un file `.env` aggiunto a forza se il contenuto non sembra un segreto, perché guarda il contenuto e non il nome del file.
+**Il controllo sui segreti**, provato a parte, il 29 dicembre aveva due difetti: bloccava i segnaposto come `your-api-key-here` e lasciava passare un file `.env` aggiunto a forza. Corretti entrambi il 30 dicembre. La versione nuova si è comportata come previsto in 31 commit inventati su 31, compresi segreti verosimili accanto a un segnaposto.
 
 **Quanto consuma:** circa il 25-35% in più a richiesta.
 
@@ -101,7 +98,7 @@ Se vuoi che parta da sola a fine lavoro, chiedilo: Claude aggiunge due righe al 
 ## Requisiti e limiti
 
 - La skill non ha dipendenze. L'hook richiede `bash`: su Windows basta quello di Git.
-- L'hook riconosce formati noti, non qualunque segreto, e guarda solo le righe nuove. Se il progetto usa già `gitleaks` o simili, tieni quello.
+- L'hook riconosce formati noti, non qualunque segreto, e guarda solo le righe nuove. Tra i file di ambiente blocca `.env` e `.env.*`, non nomi come `prod.env`. Se il progetto usa già `gitleaks` o simili, tieni quello.
 - Un segreto già finito in un commit va **rigenerato**: toglierlo dal file non lo toglie dalla storia.
 - Provata su Windows, non ancora su macOS e Linux.
 

@@ -38,7 +38,7 @@ If it was already committed or shared, regenerate it with the provider.
 False positive: add the comment "pragma: allowlist secret" at the end of the line.
 ```
 
-It recognizes private keys, AWS and Google keys, `sk-…`, GitHub and Slack tokens, and assignments such as `password = "…"` with a long value. Claude suggests the hook, but installs it only if you say yes.
+It recognizes private keys, AWS and Google keys, `sk-…`, GitHub and Slack tokens, and assignments such as `password = "…"` with a long value. It lets obvious placeholders such as `your-api-key-here` through, and blocks `.env` files by name (`.env.example` is fine). Claude suggests the hook, but installs it only if you say yes.
 
 ## Installation
 
@@ -80,10 +80,7 @@ If you want it to run by itself at the end of every task, ask: Claude adds two l
 
 **Does it start by itself?** 6 times out of 6 on these two cleanup requests, 0 out of 3 when the request was to fix a bug repeated in several places. There, the answers were much the same with and without it.
 
-**The secret check**, run on its own with 9 made-up commits, behaved as expected in 7. The two misses:
-
-- it also blocks a placeholder such as `your-api-key-here`;
-- it lets a `.env` file through if you force it in and its content doesn't look like a secret, because it reads the content and not the file name.
+**The secret check**, run on its own, had two flaws on 29 December: it blocked placeholders such as `your-api-key-here`, and let a `.env` file through if you forced it in. Both were fixed on 30 December. The new version behaved as expected in 31 made-up commits out of 31, including real-looking secrets next to a placeholder.
 
 **What it costs:** about 25–35% more per request.
 
@@ -104,7 +101,7 @@ If you want it to run by itself at the end of every task, ask: Claude adds two l
 ## Requirements and limits
 
 - The skill has no dependencies. The hook needs `bash`: on Windows, the one that ships with Git is enough.
-- The hook knows common formats, not every possible secret, and only looks at new lines. If the project already uses `gitleaks` or similar, keep that.
+- The hook knows common formats, not every possible secret, and only looks at new lines. Of the environment files it blocks `.env` and `.env.*`, not names like `prod.env`. If the project already uses `gitleaks` or similar, keep that.
 - A secret that already reached a commit must be **regenerated**: deleting it from the file doesn't delete it from history.
 - Tested on Windows, not yet on macOS or Linux.
 
